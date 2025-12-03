@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: "Thompson"
+    given-names: "Elinor"
+    email: "elinor.thompson@ucl.ac.uk"
+repository-code: "https://github.com/ethompson93/llm-informed-connectomics"
+title: "llm_informed_connectomics: Code for generating connectome priors with LLMs."
+license: "MIT"
