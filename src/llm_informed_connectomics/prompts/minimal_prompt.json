@@ -1,0 +1,12 @@
+{
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Based on your knowledge of white matter anatomy, is there a white matter bundle that connects these regions within a hemisphere: {region1}, {region2}? Return your answer as True or False only. Do not include any other text."
+    },
+    {
+      "role": "assistant",
+      "content": "{CONNECTION}"
+    }
+  ]
+}

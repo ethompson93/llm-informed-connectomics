@@ -34,27 +34,27 @@ classifiers = [
     "Operating System :: POSIX",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
 dependencies = [
+    "ipykernel>=7.1.0",
 ]
 description = "Code for generating connectome priors with LLMs."
-dynamic = [
-    "version",
-]
-keywords = [
-]
+dynamic = ["version"]
+keywords = []
 license = "MIT"
-license-files = [
-    "LICENSE.md",
-]
+license-files = ["LICENSE.md"]
 name = "llm-informed-connectomics"
 readme = "README.md"
-requires-python = ">=3.11"
-urls.homepage = "https://github.com/ethompson93/llm-informed-connectomics"
+requires-python = ">=3.10"
+version = "0.1.0"
+
+[project.urls]
+homepage = "https://github.com/ethompson93/llm-informed-connectomics"
 
 [tool.coverage]
 report = {sort = "cover"}
@@ -83,12 +83,26 @@ testpaths = [
 fix = true
 force-exclude = true
 lint.ignore = [
+    "ANN001", # missing type hints
+    "ANN003", # missing type annotation for kwargs
     "COM812", # trailing commas (ruff-format recommended)
+    "D104", # docstring in public package
+    "D107", # missing docstring in init
     "D203", # no-blank-line-before-class
+    "D205", # blank line in docstring
     "D212", # multi-line-summary-first-line
+    "D400", # line should end in period
+    "D401", # imperative mood
     "D407", # removed dashes lines under sections
+    "D415", # punctuation end of line
     "D417", # argument description in docstring (unreliable)
     "ISC001", # simplify implicit str concatenation (ruff-format recommended)
+    "N806", # non-lowercase variable
+    "PLR0913", # too many function args
+    "PLR2004", # magic value comparison
+    "RUF200", # parse pyproject.toml
+    "TRY002", # create your own exception
+    "TRY003", # long messages outside exception
 ]
 lint.per-file-ignores = {"tests*" = [
     "INP001", # File is part of an implicit namespace package.
@@ -104,6 +118,9 @@ lint.mccabe.max-complexity = 18
 lint.pep8-naming.classmethod-decorators = [
     "classmethod",
 ]
+
+[tool.setuptools.package-data]
+llm_informed_connectomics = ["prompts/*.json"]
 
 [tool.setuptools_scm]
 local_scheme = "no-local-version"
