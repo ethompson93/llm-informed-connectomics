@@ -18,30 +18,13 @@
 
 Code for generating connectome priors with LLMs.
 
-This project is developed in collaboration with the
+This project is developed using a template from
 [Centre for Advanced Research Computing](https://ucl.ac.uk/arc), University
 College London.
 
 ## About
 
-### Project Team
-
-Elinor Thompson ([elinor.thompson@ucl.ac.uk](mailto:elinor.thompson@ucl.ac.uk))
-
-<!-- TODO: how do we have an array of collaborators ? -->
-
-### Research Software Engineering Contact
-
-Centre for Advanced Research Computing, University College London
-([arc.collaborations@ucl.ac.uk](mailto:arc.collaborations@ucl.ac.uk))
-
-## Built With
-
-<!-- TODO: can cookiecutter make a list of frameworks? -->
-
-- [Framework 1](https://something.com)
-- [Framework 2](https://something.com)
-- [Framework 3](https://something.com)
+[preprint](https://arxiv.org/abs/2511.05383)
 
 ## Getting Started
 
