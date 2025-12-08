@@ -51,7 +51,6 @@ license-files = ["LICENSE.md"]
 name = "llm-informed-connectomics"
 readme = "README.md"
 requires-python = ">=3.10"
-version = "0.1.0"
 
 [project.urls]
 homepage = "https://github.com/ethompson93/llm-informed-connectomics"
