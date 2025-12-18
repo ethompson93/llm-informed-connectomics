@@ -37,7 +37,9 @@ class Config:
         if prompt_filename is not None:  # if path provided, use the user prompt
             self.prompt_file: Path = Path(prompt_filename)
         else:
-            self.prompt_file = Path("../prompts") / f"{self.prompt_type}.json"
+            self.prompt_file = (
+                Path(__file__).parents[1] / "prompts" / f"{self.prompt_type}.json"
+            )
 
         self.prompts = self.load_prompts()
         self.api = self.get_api()

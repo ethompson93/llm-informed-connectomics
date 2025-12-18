@@ -44,13 +44,13 @@ dependencies = [
     "ipykernel>=7.1.0",
 ]
 description = "Code for generating connectome priors with LLMs."
-dynamic = ["version"]
 keywords = []
 license = "MIT"
 license-files = ["LICENSE.md"]
 name = "llm-informed-connectomics"
 readme = "README.md"
 requires-python = ">=3.10"
+version = "0.0.0"
 
 [project.urls]
 homepage = "https://github.com/ethompson93/llm-informed-connectomics"
@@ -95,11 +95,15 @@ lint.ignore = [
     "D407", # removed dashes lines under sections
     "D415", # punctuation end of line
     "D417", # argument description in docstring (unreliable)
+    "E501", # line-too-long
+    "FBT002", # boolean default
     "ISC001", # simplify implicit str concatenation (ruff-format recommended)
     "N806", # non-lowercase variable
+    "PD015", # pandas pd merge
     "PLR0913", # too many function args
     "PLR2004", # magic value comparison
     "RUF200", # parse pyproject.toml
+    "T201", # print
     "TRY002", # create your own exception
     "TRY003", # long messages outside exception
 ]
@@ -118,8 +122,14 @@ lint.pep8-naming.classmethod-decorators = [
     "classmethod",
 ]
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.package-data]
 llm_informed_connectomics = ["prompts/*.json"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.setuptools_scm]
 local_scheme = "no-local-version"
