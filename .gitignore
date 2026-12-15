@@ -161,3 +161,8 @@ cython_debug/
 
 # package version
 _version.py
+
+results/
+
+# macOS
+.DS_Store
