@@ -1,0 +1,28 @@
+{
+  "conversation": [
+    {
+      "role": "user",
+      "content": "briefly think about these two brain regions: {region1}, {region2}. Specifically, think about their white matter connections to other brain regions and which fibre bundles terminate at these regions. Summarise your knowledge in less than 50 words"
+    },
+    {
+      "role": "assistant",
+      "content": "{BACKGROUND}"
+    },
+    {
+      "role": "user",
+      "content": "Based on your knowledge of white matter anatomy, is there a white matter bundle that connects these regions within a hemisphere? Briefly describe your reasoning (less than 100 words). Say 'don't know' if you don't know."
+    },
+    {
+      "role": "assistant",
+      "content": "{REASONING}"
+    },
+    {
+      "role": "user",
+      "content": "Give your answer to the previous question as a boolean (True or False). If you don't know, write 'False'."
+    },
+    {
+      "role": "assistant",
+      "content": "{CONNECTION}"
+    }
+  ]
+}

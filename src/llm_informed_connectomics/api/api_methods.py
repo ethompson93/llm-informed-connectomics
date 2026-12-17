@@ -5,16 +5,13 @@ with different LLM providers.
 
 from __future__ import annotations
 
-import os
 from abc import ABC, abstractmethod
 from typing import Any
 
 import anthropic
 import groq
-import httpx
 import numpy as np
 from anthropic import AsyncAnthropic
-from cohere import AsyncClient
 from groq import AsyncGroq
 from openai import AsyncOpenAI
 from tenacity import (
@@ -76,14 +73,6 @@ class APIAsync(ABC):
         # Add optional tools
         if tools:
             params["tools"] = tools
-
-        # Handle websearch for CohereAPI
-        if isinstance(self, CohereAPI) and websearch:
-            api_key = os.environ.get("COHERE_API_KEY")
-            if not api_key:
-                msg = "Missing COHERE_API_KEY environment variable."
-                raise OSError(msg)
-            params["connectors"] = [{"id": "web-search", "user_access_token": api_key}]
 
         return params
 
@@ -231,60 +220,3 @@ class AnthropicAPI(APIAsync):
 
     def get_citations(self, completion) -> None:
         """Method to get citations from the completion response"""
-
-
-class CohereAPI(APIAsync):
-    """Class to interact with Cohere API"""
-
-    client: AsyncClient
-
-    def create_client(self) -> AsyncClient:
-        """Creates and returns an asynchronous Cohere client."""
-        return AsyncClient()
-
-    @retry(
-        wait=wait_random_exponential(multiplier=2, min=4, max=60),
-        stop=stop_after_attempt(10),
-        retry=retry_if_exception_type(httpx.RemoteProtocolError),
-        reraise=True,
-    )
-    async def send_request(self, messages, **kwargs) -> object:
-        """Sends a request to the Cohere API."""
-        params = self.get_completion_params(messages, **kwargs)
-
-        del params["stop"]
-        del params["logprobs"]
-        del params["top_logprobs"]
-
-        # only works with one system message at the top
-        if messages[0]["role"] == "system":
-            params["preamble"] = messages.pop(0)["content"]
-
-        params["message"] = messages.pop(-1)["content"]
-
-        if len(messages) > 0:
-            chat_history = messages
-            for message in chat_history:
-                # remove message if empty
-                if message["content"] == "":
-                    chat_history.remove(message)
-                if message["role"] == "assistant":
-                    message["role"] = "chatbot"
-                # rename keys from "content" to "message"
-                message["message"] = message.pop("content")
-
-            params["chat_history"] = chat_history
-
-        del params["messages"]
-        return await self.client.chat(**params)
-
-    def get_content(self, completion) -> str:
-        """Extracts and returns the content from the Cohere completion response."""
-        return completion.dict()["text"]
-
-    def get_citations(self, completion) -> list:
-        """Method to get citations from the completion response"""
-        return completion.dict()["documents"]
-
-    def get_true_prob(self, completion) -> None:
-        """Method to get the probability of "true" token in completion response"""

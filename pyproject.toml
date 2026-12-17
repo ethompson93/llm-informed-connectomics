@@ -43,7 +43,6 @@ classifiers = [
 dependencies = [
     "anthropic>=2.21.0",
     "bctpy>=0.6.1",
-    "cohere>=7.4.0",
     "groq>=1.7.0",
     "httpx>=0.29.0",
     "ipykernel>=7.1.0",

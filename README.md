@@ -42,9 +42,15 @@ The package can:
 - evaluate the LLM's answers against a reference set of connected and
   unconnected region pairs drawn from the ORG tractography atlas, for the
   Desikan-Killiany-Tourville (DKT) and HCP-MMP parcellations;
-- generate priors for every region pair in a parcellation;
-- ground the LLM's answers in retrieved literature (retrieval-augmented
-  generation, RAG), and check the citations it returns.
+- generate priors for every region pair in a parcellation.
+
+In progress:
+
+- code for grounding the LLM's answers in retrieved literature (retrieval-augmented
+  generation, RAG), and checking the citations it returns, as described in
+  the paper;
+- support for newer models, including reasoning models and open-weight models
+  run locally.
 
 ### Repository structure
 
@@ -52,11 +58,10 @@ The package can:
 evals/                      Evaluation sets (DKT, HCP_MMP)
 parcellations/              Parcellation region lists
 src/llm_informed_connectomics/
-├── api/                    API clients for OpenAI, Anthropic, Groq and Cohere
+├── api/                    API clients for OpenAI, Anthropic and Groq
 ├── core/                   Config (prompts, model settings) and Processor (runs queries)
 ├── evaluation/             Accuracy and error-rate calculations
 ├── prompts/                Prompt templates (JSON)
-├── rag/                    Retrieval-augmented generation helpers
 ├── scripts/                Entry-point scripts (run_eval.py, generate_connectome_priors.py)
 └── utils/                  Helper functions
 ```
@@ -76,8 +81,11 @@ environment variable:
 export OPENAI_API_KEY=...      # for OpenAI models
 export ANTHROPIC_API_KEY=...   # for Anthropic models
 export GROQ_API_KEY=...        # for models served by Groq
-export COHERE_API_KEY=...      # for the RAG reranker only
 ```
+
+Connection probabilities (`true_prob`) are calculated from token
+log-probabilities, which only the OpenAI API returns. With Anthropic or Groq
+models you get yes/no answers only.
 
 ### Installation
 
@@ -105,13 +113,6 @@ and then install in editable mode by running
 pip install -e .
 ```
 
-The retrieval-augmented generation (RAG) helpers need extra packages, which
-you can install with
-
-```sh
-pip install -e ".[rag]"
-```
-
 ### Usage
 
 The scripts in `src/llm_informed_connectomics/scripts/` are the main entry
@@ -120,8 +121,7 @@ options, for example:
 
 ```sh
 python src/llm_informed_connectomics/scripts/run_eval.py \
-    --parcellation HCP_MMP --api-type AnthropicAPI --model claude-opus-5-5 \
-    --prompt-type reasoning_prompt
+    --parcellation HCP_MMP --model gpt-4.1 --prompt-type reasoning_prompt
 ```
 
 Both scripts accept:
@@ -130,7 +130,7 @@ Both scripts accept:
 | ------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
 | `--parcellation`    | `DKT` (eval), `test_labels` (connectome) | Evaluation set in `evals/`, or parcellation CSV in `parcellations/` |
 | `--api-type`        | `OpenaiAPI`                              | `OpenaiAPI`, `AnthropicAPI` or `GroqAPI`                            |
-| `--model`           | `gpt-4o`                                 | Model name to query                                                 |
+| `--model`           | `gpt-4.1` (eval), `gpt-4o` (connectome)  | Model name to query                                                 |
 | `--temperature`     | `0`                                      | Sampling temperature                                                |
 | `--prompt-type`     | `minimal_prompt`                         | `minimal_prompt`, `reasoning_prompt` or `chain_of_thought_prompt`   |
 | `--prompt-filename` | none                                     | JSON file of custom prompts, used instead of the built-in ones      |
@@ -157,7 +157,7 @@ python src/llm_informed_connectomics/scripts/generate_connectome_priors.py --par
 ```
 
 This queries the LLM for every pair of regions in a parcellation, once with
-each region order, and saves the results to
+each region order, and saves the resultant connectome priors to
 `results/connectome/<parcellation>/<prompt_type>/<model>/`.
 
 #### Using the package in your own code
@@ -182,37 +182,6 @@ asyncio.run(processor.run_evaluation(Path("evals/DKT"), "my_run"))
 
 To use your own prompts, pass the path to a JSON file in the same format as
 those in `src/llm_informed_connectomics/prompts/` as `prompt_filename`.
-
-### Running Tests
-
-<!-- How to run tests on your local system. -->
-
-Tests can be run across all compatible Python versions in isolated environments
-using [`tox`](https://tox.wiki/en/latest/) by running
-
-```sh
-tox run
-```
-
-from the root of the repository.
-
-### Building Documentation
-
-The MkDocs HTML documentation can be built locally by running
-
-```sh
-tox -e docs
-```
-
-from the root of the repository. The built documentation will be written to
-`site`.
-
-Alternatively to build and preview the documentation locally, in a Python
-environment with the optional `docs` dependencies installed, run
-
-```sh
-mkdocs serve
-```
 
 ## Citation
 

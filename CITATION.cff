@@ -1,10 +1,45 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite the paper below."
 type: software
 authors:
   - family-names: "Thompson"
     given-names: "Elinor"
     email: "elinor.thompson@ucl.ac.uk"
+    affiliation: "University College London"
 repository-code: "https://github.com/ethompson93/llm-informed-connectomics"
 title: "llm_informed_connectomics: Code for generating connectome priors with LLMs."
 license: "MIT"
+keywords:
+  - connectomics
+  - tractography
+  - large language models
+  - neuroanatomy
+preferred-citation:
+  type: article
+  title: "Connectomics Informed by Large Language Models"
+  authors:
+    - family-names: "Thompson"
+      given-names: "Elinor"
+    - family-names: "He"
+      given-names: "Tiantian"
+    - family-names: "Schroder"
+      given-names: "Anna"
+    - family-names: "Abdulaal"
+      given-names: "Ahmed"
+    - family-names: "Sargood"
+      given-names: "Alec"
+    - family-names: "Soskic"
+      given-names: "Sonja"
+    - family-names: "Tregidgo"
+      given-names: "Henry F. J."
+    - family-names: "Alexander"
+      given-names: "Daniel C."
+  journal: "arXiv preprint"
+  year: 2025
+  month: 11
+  doi: "10.48550/arXiv.2511.05383"
+  url: "https://arxiv.org/abs/2511.05383"
+  identifiers:
+    - type: other
+      value: "arXiv:2511.05383"
+      description: "arXiv identifier"
