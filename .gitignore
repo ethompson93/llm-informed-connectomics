@@ -166,3 +166,6 @@ results/
 
 # macOS
 .DS_Store
+
+# Personal notes
+NOTES.md

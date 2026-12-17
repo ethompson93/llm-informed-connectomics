@@ -1,7 +1,5 @@
 """Processor class to run evaluations and connectome-prior generation using LLMs."""
 
-from pathlib import Path
-
 import pandas as pd
 from tenacity import (
     retry,
@@ -40,7 +38,7 @@ class Processor:
                 index_col=0,
             )
             all_region_pairs = get_pairs_from_eval(eval_list)
-            if self.config.reversed:
+            if self.config.regions_reversed:
                 # reverse ordering
                 all_region_pairs = [pair[::-1] for pair in all_region_pairs]
 
@@ -51,20 +49,17 @@ class Processor:
                 str(results_dir),
                 **optional_args,
             )
-            config_dir = results_dir / ".."
-            config_dir = config_dir.resolve()
-            self.config.save_params(config_dir)
 
-    async def run_connectome(self, timestamp, *, bilateral: bool = False) -> None:
+        # save settings in the run's own folder, alongside both eval sets
+        run_dir = self.config.results_path / self.config.model / timestamp
+        self.config.save_params(run_dir)
+
+    async def run_connectome(
+        self, parcellation_list, timestamp, *, bilateral: bool = False
+    ) -> None:
         """Get an output for each pair of regions in the connectome"""
         results_dir = self.config.results_path / self.config.model / timestamp
         results_dir.mkdir(parents=True, exist_ok=True)
-
-        parcellation_list = (
-            Path(__file__).parents[1]
-            / "parcellations"
-            / f"{self.config.parcellation}.csv"
-        )
 
         parc_list = pd.read_csv(parcellation_list)
         if bilateral is False:
@@ -73,15 +68,14 @@ class Processor:
             region_list = parc_list["label"].to_list()
         all_region_pairs = get_region_pairs(region_list)
 
-        if self.config.reversed:
+        if self.config.regions_reversed:
             all_region_pairs = [pair[::-1] for pair in all_region_pairs]
 
         await process_region_pairs(
             self.prompt_runner.run_prompt, all_region_pairs, 10, str(results_dir)
         )
-        config_dir = results_dir / ".."
-        config_dir = config_dir.resolve()
-        self.config.save_params(config_dir)
+        # save settings in this run's own folder, so runs don't overwrite each other
+        self.config.save_params(results_dir)
 
     async def run_pairs(self, region_list_path, timestamp, **optional_args) -> None:
         """Runs the evaluation for all region pairs in a list"""
@@ -93,7 +87,7 @@ class Processor:
             index_col=0,
         )
         all_region_pairs = get_pairs_from_eval(region_pair_list)
-        if self.config.reversed:
+        if self.config.regions_reversed:
             # reverse ordering
             all_region_pairs = [pair[::-1] for pair in all_region_pairs]
 

@@ -30,7 +30,7 @@ class Config:
         self.model = model
         self.temperature = temperature
         self.repeats = repeats
-        self.reversed = regions_reversed
+        self.regions_reversed = regions_reversed
         self.prompt_type = prompt_type
         self.results_path = Path(results_path) if results_path else None
 
@@ -55,7 +55,7 @@ class Config:
             "model": self.model,
             "temperature": self.temperature,
             "user prompts": self.prompts,
-            "reversed": self.reversed,
+            "reversed": self.regions_reversed,
         }
         with Path.open(
             results_dir / "hyperparameters.json", "w", encoding="utf-8"
