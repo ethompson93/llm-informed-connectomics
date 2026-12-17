@@ -3,10 +3,76 @@ Configuration class for generation of LLM priors.
 Handles loading prompts and setting API parameters.
 """
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from llm_informed_connectomics.api.api_methods import AnthropicAPI, GroqAPI, OpenaiAPI
+
+if TYPE_CHECKING:
+    import argparse
+
+API_TYPES = ("OpenaiAPI", "AnthropicAPI", "GroqAPI")
+PROMPT_TYPES = ("minimal_prompt", "reasoning_prompt", "chain_of_thought_prompt")
+
+
+def add_config_arguments(
+    parser: argparse.ArgumentParser,
+    *,
+    model: str = "gpt-4o",
+    reversible: bool = True,
+) -> argparse.ArgumentParser:
+    """
+    Add command-line options for the Config settings to a parser.
+
+    Args:
+        parser: The parser to add the options to.
+        model: Default model name for this script.
+        reversible: Whether to offer the --regions-reversed option.
+
+    Returns:
+        The same parser, for chaining.
+
+    """
+    group = parser.add_argument_group("LLM configuration")
+    group.add_argument(
+        "--api-type",
+        choices=API_TYPES,
+        default="OpenaiAPI",
+        help="LLM provider to query (default: %(default)s)",
+    )
+    group.add_argument(
+        "--model",
+        default=model,
+        help="model name to query (default: %(default)s)",
+    )
+    group.add_argument(
+        "--temperature",
+        type=float,
+        default=0,
+        help="sampling temperature (default: %(default)s)",
+    )
+    group.add_argument(
+        "--prompt-type",
+        choices=PROMPT_TYPES,
+        default="minimal_prompt",
+        help="built-in prompting strategy (default: %(default)s)",
+    )
+    group.add_argument(
+        "--prompt-filename",
+        default=None,
+        help="path to a JSON file of custom prompts, used instead of the "
+        "built-in prompts for --prompt-type",
+    )
+    if reversible:
+        group.add_argument(
+            "--regions-reversed",
+            action="store_true",
+            help="ask about each region pair in reverse order",
+        )
+    return parser
 
 
 class Config:
@@ -43,6 +109,23 @@ class Config:
 
         self.prompts = self.load_prompts()
         self.api = self.get_api()
+
+    @classmethod
+    def from_args(cls, args: argparse.Namespace, **overrides) -> Config:
+        """
+        Build a Config from options parsed by a parser that used
+        add_config_arguments. Keyword arguments override parsed values.
+        """
+        params = {
+            "api_type": args.api_type,
+            "model": args.model,
+            "temperature": args.temperature,
+            "regions_reversed": getattr(args, "regions_reversed", False),
+            "prompt_type": args.prompt_type,
+            "prompt_filename": args.prompt_filename,
+        }
+        params.update(overrides)
+        return cls(**params)
 
     def load_prompts(self) -> dict:
         """Loads the prompt json file."""

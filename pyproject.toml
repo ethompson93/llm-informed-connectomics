@@ -41,7 +41,18 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "anthropic>=2.21.0",
+    "bctpy>=0.6.1",
+    "cohere>=7.4.0",
+    "groq>=1.7.0",
+    "httpx>=0.29.0",
     "ipykernel>=7.1.0",
+    "jsonschema>=4.26.0",
+    "nest-asyncio>=1.6.0",
+    "numpy>=2.2.6",
+    "openai>=3.71.0",
+    "pandas>=2.3.3",
+    "tenacity>=9.2.1",
 ]
 description = "Code for generating connectome priors with LLMs."
 keywords = []
@@ -51,6 +62,14 @@ name = "llm-informed-connectomics"
 readme = "README.md"
 requires-python = ">=3.10"
 version = "0.0.0"
+
+[project.optional-dependencies]
+rag = [
+    "lancedb>=0.41.0",
+    "langchain-experimental>=0.4.2",
+    "langchain-openai>=1.7.4",
+    "rank-bm25>=0.2.2",
+]
 
 [project.urls]
 homepage = "https://github.com/ethompson93/llm-informed-connectomics"

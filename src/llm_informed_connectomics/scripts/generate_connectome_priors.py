@@ -1,8 +1,9 @@
 """
-Script to generate LLM priors for an evaluation set of
-connected and unconnected brain region pairs.
+Script to generate LLM priors for all unique pairs of regions in a parcellation,
+in both region orders, and save the averaged connectome prior.
 """
 
+import argparse
 import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,41 +12,48 @@ import nest_asyncio
 import numpy as np
 import pandas as pd
 
-from llm_informed_connectomics.core.config import Config
+from llm_informed_connectomics.core.config import Config, add_config_arguments
 from llm_informed_connectomics.core.processor import Processor
 from llm_informed_connectomics.utils.connectome import jsons_to_probabilistic_connectome
 
+REPO_ROOT = Path(__file__).parents[3]
 
-async def main() -> None:
+
+def parse_args(argv=None) -> argparse.Namespace:
+    """Parse command-line options for the connectome run."""
+    parser = argparse.ArgumentParser(
+        description="Query an LLM for every pair of regions in a parcellation, "
+        "in both region orders, and save the averaged connectome prior.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "--parcellation",
+        default="test_labels",
+        help="parcellation to use, a CSV name in parcellations/ without .csv "
+        "(e.g. DesikanKilliany)",
+    )
+    parser.add_argument(
+        "--results-dir",
+        type=Path,
+        default=REPO_ROOT / "results" / "connectome",
+        help="root folder for results; runs are saved under "
+        "<results-dir>/<parcellation>/<prompt-type>/<model>/",
+    )
+    # both region orders are always run, so --regions-reversed is not offered
+    add_config_arguments(parser, model="gpt-4o", reversible=False)
+    return parser.parse_args(argv)
+
+
+async def main(args: argparse.Namespace) -> None:
     """Main function to generate priors for all region pairs in a parcellation"""
-    """choose your prompt type, parcellation, and model below"""
-    prompt_type = "minimal_prompt"
-    parcellation = "test_labels"
-    api_type = "OpenaiAPI"
-    model = "gpt-4o"
+    model = args.model
+    results_path = args.results_dir / args.parcellation / args.prompt_type
 
-    results_path = (
-        Path(__file__).parents[3]
-        / "results"
-        / "connectome"
-        / parcellation
-        / prompt_type
-    )
-
-    parcellation_list = (
-        Path(__file__).parents[3] / "parcellations" / f"{parcellation}.csv"
-    )
+    parcellation_list = REPO_ROOT / "parcellations" / f"{args.parcellation}.csv"
     df = pd.read_csv(parcellation_list)
     region_list = list(df["label"])
 
-    config = Config(
-        api_type=api_type,
-        model=model,
-        regions_reversed=False,
-        temperature=0,
-        prompt_type=prompt_type,
-        results_path=str(results_path),
-    )
+    config = Config.from_args(args, results_path=str(results_path))
 
     # run minimal prompt with region pairs in both orders
     processor = Processor(config)
@@ -88,4 +96,4 @@ async def main() -> None:
 
 if __name__ == "__main__":
     nest_asyncio.apply()
-    asyncio.run(main())
+    asyncio.run(main(parse_args()))
