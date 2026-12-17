@@ -27,7 +27,7 @@ College London.
 ## About
 
 Tractography suffers from a sensitivity-specificity tradeoff.
-When mapping individual bundles, we can use neuroanatomy knowledge to guide tractography and improve accuracy, but this is challenging in the connectomics domain where there are thousands of potential region pairs to consider.
+Neuroanatomy knowledge is commonly used to guide tractography when mapping individual bundles, but this is tricky to replicate in the connectomics domain where there are thousands of potential region pairs to consider. LLMs provide a route to generate connectome priors automatically, using the knowledge of white matter connectivity they have learned from scientific literature.
 
 This package uses LLMs to
 generate quantitative connectivity priors: for each pair of brain regions in a
@@ -43,14 +43,6 @@ The package can:
   unconnected region pairs drawn from the ORG tractography atlas, for the
   Desikan-Killiany-Tourville (DKT) and HCP-MMP parcellations;
 - generate priors for every region pair in a parcellation.
-
-In progress:
-
-- code for grounding the LLM's answers in retrieved literature (retrieval-augmented
-  generation, RAG), and checking the citations it returns, as described in
-  the paper;
-- support for newer models, including reasoning models and open-weight models
-  run locally.
 
 ### Repository structure
 
