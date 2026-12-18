@@ -29,7 +29,7 @@ College London.
 Tractography suffers from a sensitivity-specificity tradeoff.
 Neuroanatomy knowledge is commonly used to guide tractography when mapping individual bundles, but this is tricky to replicate for connectomics where there are thousands of potential region pairs to consider. LLMs provide a route to generate connectome priors automatically, using the knowledge of white matter connectivity they have learned from scientific literature.
 
-In this project we LLMs to
+In this project we use LLMs to
 generate quantitative connectivity priors: for each pair of brain regions in a
 parcellation, the LLM is queried whether the two regions are structurally connected.
 The results are saved in a json format, and used to generate a quantitative connectome prior.
