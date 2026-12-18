@@ -27,14 +27,14 @@ College London.
 ## About
 
 Tractography suffers from a sensitivity-specificity tradeoff.
-Neuroanatomy knowledge is commonly used to guide tractography when mapping individual bundles, but this is tricky to replicate in the connectomics domain where there are thousands of potential region pairs to consider. LLMs provide a route to generate connectome priors automatically, using the knowledge of white matter connectivity they have learned from scientific literature.
+Neuroanatomy knowledge is commonly used to guide tractography when mapping individual bundles, but this is tricky to replicate for connectomics where there are thousands of potential region pairs to consider. LLMs provide a route to generate connectome priors automatically, using the knowledge of white matter connectivity they have learned from scientific literature.
 
-This package uses LLMs to
+In this project we LLMs to
 generate quantitative connectivity priors: for each pair of brain regions in a
-parcellation, it asks an LLM whether the two regions are connected by white
-matter.
+parcellation, the LLM is queried whether the two regions are structurally connected.
+The results are saved in a json format, and used to generate a quantitative connectome prior.
 
-The package can:
+This codebase can:
 
 - query OpenAI, Anthropic or Groq models, using one of three prompting
   strategies (`minimal_prompt`, `reasoning_prompt` or
@@ -122,16 +122,18 @@ Both scripts accept:
 | ------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
 | `--parcellation`    | `DKT` (eval), `test_labels` (connectome) | Evaluation set in `evals/`, or parcellation CSV in `parcellations/` |
 | `--api-type`        | `OpenaiAPI`                              | `OpenaiAPI`, `AnthropicAPI` or `GroqAPI`                            |
-| `--model`           | `gpt-4.1` (eval), `gpt-4o` (connectome)  | Model name to query                                                 |
+| `--model`           | `gpt-4o`                                 | Model name to query                                                 |
 | `--temperature`     | `0`                                      | Sampling temperature                                                |
 | `--prompt-type`     | `minimal_prompt`                         | `minimal_prompt`, `reasoning_prompt` or `chain_of_thought_prompt`   |
-| `--prompt-filename` | none                                     | JSON file of custom prompts, used instead of the built-in ones      |
+| `--prompt-filename` | none                                     | JSON file of custom prompts, used instead of the built-in ones. Custom prompts must follow the overall format of one of the prompt types (see preprint for details).     |
 | `--results-dir`     | `results/eval` or `results/connectome`   | Root folder for results                                             |
 
 `run_eval.py` also takes `--regions-reversed`, to ask about each region pair
 in reverse order. Run either script with `--help` to see every option.
 
 #### Evaluating an LLM against the reference set
+
+To evaluate performance we generated sets of 50 connected and 50 unconnected region pairs from the [ORG tractography atlas](https://dmri.slicer.org/atlases/).
 
 ```sh
 python src/llm_informed_connectomics/scripts/run_eval.py
