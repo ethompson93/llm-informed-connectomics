@@ -187,6 +187,7 @@ class AnthropicAPI(APIAsync):
     """Class to interact with the Anthropic API"""
 
     client: AsyncAnthropic
+    max_tokens = 4000
 
     def create_client(self) -> AsyncAnthropic:
         """Creates and returns an asynchronous Anthropic client."""
@@ -205,6 +206,12 @@ class AnthropicAPI(APIAsync):
         del params["top_logprobs"]
         del params["stop"]
         del params["seed"]
+        # API version 2026-10-21 (anthropic SDK >= 2.0) rejects sampling
+        # parameters, so Claude models always use their default sampling.
+        del params["temperature"]
+        # Newer Claude models always think, and thinking counts towards
+        # max_tokens, so allow room for it on top of the answer.
+        params["max_tokens"] = self.max_tokens
         # check for system prompt
         if messages[0]["role"] == "system":
             params["system"] = messages.pop(0)["content"]
@@ -213,7 +220,19 @@ class AnthropicAPI(APIAsync):
 
     def get_content(self, completion) -> str:
         """Extracts and returns the content from the Anthropic completion response."""
-        return completion.content[0].text
+        # Newer Claude models always think, so the response can start with
+        # thinking blocks; the answer is in the text blocks.
+        text = "".join(
+            block.text for block in completion.content if block.type == "text"
+        )
+        if not text:
+            msg = (
+                "Anthropic response has no text "
+                f"(stop_reason={completion.stop_reason!r}); "
+                "if it is 'max_tokens', thinking used up the token limit"
+            )
+            raise ValueError(msg)
+        return text
 
     def get_true_prob(self, completion) -> None:
         """Not implemented for Anthropic."""

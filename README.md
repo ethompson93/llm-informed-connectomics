@@ -118,15 +118,15 @@ python src/llm_informed_connectomics/scripts/run_eval.py \
 
 Both scripts accept:
 
-| Option              | Default                                  | Description                                                         |
-| ------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
-| `--parcellation`    | `DKT` (eval), `test_labels` (connectome) | Evaluation set in `evals/`, or parcellation CSV in `parcellations/` |
-| `--api-type`        | `OpenaiAPI`                              | `OpenaiAPI`, `AnthropicAPI` or `GroqAPI`                            |
-| `--model`           | `gpt-4o`                                 | Model name to query                                                 |
-| `--temperature`     | `0`                                      | Sampling temperature                                                |
-| `--prompt-type`     | `minimal_prompt`                         | `minimal_prompt`, `reasoning_prompt` or `chain_of_thought_prompt`   |
-| `--prompt-filename` | none                                     | JSON file of custom prompts, used instead of the built-in ones.     |
-| `--results-dir`     | `results/eval` or `results/connectome`   | Root folder for results                                             |
+| Option              | Default                                  | Description                                                          |
+| ------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| `--parcellation`    | `DKT` (eval), `test_labels` (connectome) | Evaluation set in `evals/`, or parcellation CSV in `parcellations/`  |
+| `--api-type`        | `OpenaiAPI`                              | `OpenaiAPI`, `AnthropicAPI` or `GroqAPI`                             |
+| `--model`           | `gpt-4o`                                 | Model name to query                                                  |
+| `--temperature`     | `0`                                      | Sampling temperature (ignored for Anthropic, which uses its default) |
+| `--prompt-type`     | `minimal_prompt`                         | `minimal_prompt`, `reasoning_prompt` or `chain_of_thought_prompt`    |
+| `--prompt-filename` | none                                     | JSON file of custom prompts, used instead of the built-in ones.      |
+| `--results-dir`     | `results/eval` or `results/connectome`   | Root folder for results                                              |
 
 `run_eval.py` also takes `--regions-reversed`, to ask about each region pair
 in reverse order. Run either script with `--help` to see every option.
@@ -178,10 +178,25 @@ To use your own prompts, pass the path to a JSON file in the same format as
 those in `src/llm_informed_connectomics/prompts/` as `prompt_filename`.
 
 #### Model availability
+
 Some of the models used in the manuscript are now retired.
 Models we have tested that are compatible with the codebase as of December 2026: `gpt-4.1`, `gpt-4o`, `gpt-5.1-2025-11-13`, `claude-sonnet-4-6`, `claude-opus-4-8`, `claude-opus-5`.
 
 We are working to make the code compatible with newer models through the API, and open-weight models run locally. Watch this space!
+
+#### Uncertainty prompt variants
+
+Each prompt type also has an uncertainty prompt variant (UPV), in the files
+ending `_UPV.json` in `src/llm_informed_connectomics/prompts/`. These use the
+same conversation as the standard prompt, but tell the model to answer False
+if it doesn't know. To use one, keep the matching `--prompt-type` and pass the
+file with `--prompt-filename`, for example:
+
+```sh
+python src/llm_informed_connectomics/scripts/run_eval.py \
+    --prompt-type reasoning_prompt \
+    --prompt-filename src/llm_informed_connectomics/prompts/reasoning_prompt_UPV.json
+```
 
 ## Citation
 

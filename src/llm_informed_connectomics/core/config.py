@@ -52,7 +52,7 @@ def add_config_arguments(
         "--temperature",
         type=float,
         default=0,
-        help="sampling temperature (default: %(default)s)",
+        help="sampling temperature; ignored for AnthropicAPI (default: %(default)s)",
     )
     group.add_argument(
         "--prompt-type",

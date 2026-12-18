@@ -76,7 +76,7 @@ homepage = "https://github.com/ethompson93/llm-informed-connectomics"
 [tool.coverage]
 report = {sort = "cover"}
 run = {branch = true, parallel = true, source = [
-    "llm-informed-connectomics",
+    "llm_informed_connectomics",
 ]}
 paths.source = [
     "src",
