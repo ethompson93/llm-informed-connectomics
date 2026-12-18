@@ -20,6 +20,7 @@ docs = [
     "mkdocs-material",
     "mkdocstrings",
     "mkdocstrings-python",
+    "pymdown-extensions<12", # 12.x breaks mkdocstrings 1.0.6
 ]
 test = [
     "pytest",
@@ -54,13 +55,15 @@ dependencies = [
     "tenacity>=9.2.1",
 ]
 description = "Code for generating connectome priors with LLMs."
+dynamic = [
+    "version",
+]
 keywords = []
 license = "MIT"
 license-files = ["LICENSE.md"]
 name = "llm-informed-connectomics"
 readme = "README.md"
 requires-python = ">=3.10"
-version = "0.0.0"
 
 [project.optional-dependencies]
 rag = [
